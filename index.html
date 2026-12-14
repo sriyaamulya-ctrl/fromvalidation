@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Validation</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #eef2ff;
+      font-family: Arial, sans-serif;
+    }
+    form {
+      width: min(420px, 90%);
+      padding: 28px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+    h1 { margin: 0 0 20px; text-align: center; }
+    .field { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+    }
+    input:focus { border-color: #6366f1; }
+    input.invalid { border-color: #dc2626; }
+    input.valid { border-color: #16a34a; }
+    .error { min-height: 18px; color: #dc2626; font-size: 13px; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 7px;
+      background: #4f46e5;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+  <form id="registrationForm" novalidate>
+    <h1>Register</h1>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name">
+      <div class="error"></div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Enter your email">
+      <div class="error"></div>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="At least 8 characters">
+      <div class="error"></div>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm Password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat your password">
+      <div class="error"></div>
+    </div>
+
+    <button type="submit">Create Account</button>
+  </form>
+
+  <script>
+    const form = document.getElementById("registrationForm");
+    const fields = {
+      name: document.getElementById("name"),
+      email: document.getElementById("email"),
+      password: document.getElementById("password"),
+      confirmPassword: document.getElementById("confirmPassword")
+    };
+
+    function setStatus(input, message) {
+      const error = input.parentElement.querySelector(".error");
+      error.textContent = message;
+      input.classList.toggle("invalid", Boolean(message));
+      input.classList.toggle("valid", !message);
+      return !message;
+    }
+
+    function validateField(input) {
+      const value = input.value.trim();
+
+      if (input.id === "name") {
+        if (!value) return setStatus(input, "Name is required.");
+        if (value.length < 2) return setStatus(input, "Name must be at least 2 characters.");
+        return setStatus(input, "");
+      }
+
+      if (input.id === "email") {
+        if (!value) return setStatus(input, "Email is required.");
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(value)) return setStatus(input, "Enter a valid email address.");
+        return setStatus(input, "");
+      }
+
+      if (input.id === "password") {
+        if (!value) return setStatus(input, "Password is required.");
+        if (value.length < 8) return setStatus(input, "Password must be at least 8 characters.");
+        setStatus(input, "");
+        if (fields.confirmPassword.value) validateField(fields.confirmPassword);
+        return true;
+      }
+
+      if (input.id === "confirmPassword") {
+        if (!value) return setStatus(input, "Please confirm your password.");
+        if (value !== fields.password.value) return setStatus(input, "Passwords do not match.");
+        return setStatus(input, "");
+      }
+    }
+
+    Object.values(fields).forEach(input => {
+      input.addEventListener("blur", () => validateField(input));
+      input.addEventListener("input", () => {
+        if (input.classList.contains("invalid") || input.value.trim()) validateField(input);
+      });
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventEvent || event.preventDefault();
+      const isValid = Object.values(fields).every(validateField);
+
+      if (isValid) {
+        alert("Form submitted successfully!");
+        form.reset();
+        Object.values(fields).forEach(input => {
+          input.classList.remove("valid", "invalid");
+          input.parentElement.querySelector(".error").textContent = "";
+        });
+      }
+    });
+  </script>
+</body>
+</html>
